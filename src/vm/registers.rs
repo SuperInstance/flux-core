@@ -55,5 +55,7 @@ impl RegisterFile {
 }
 
 impl Default for RegisterFile {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }

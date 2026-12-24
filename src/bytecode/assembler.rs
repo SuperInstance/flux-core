@@ -31,7 +31,9 @@ impl Assembler {
         let mut pos = 0;
         for line in &lines {
             let trimmed = line.split(';').next().unwrap().trim();
-            if trimmed.is_empty() { continue; }
+            if trimmed.is_empty() {
+                continue;
+            }
             if let Some(label) = trimmed.strip_suffix(':') {
                 asm.labels.insert(label.trim().to_string(), pos);
                 continue;
@@ -40,32 +42,48 @@ impl Assembler {
             if let Some(colon_pos) = trimmed.find(':') {
                 let label = trimmed[..colon_pos].trim();
                 asm.labels.insert(label.to_string(), pos);
-                let rest = trimmed[colon_pos+1..].trim();
-                if rest.is_empty() { continue; }
+                let rest = trimmed[colon_pos + 1..].trim();
+                if rest.is_empty() {
+                    continue;
+                }
             }
             let parts: Vec<&str> = trimmed.split_whitespace().collect();
-            if parts.is_empty() { continue; }
+            if parts.is_empty() {
+                continue;
+            }
             pos += asm.instr_size(parts[0]);
         }
 
         // Pass 2: emit bytecode
         for line in &lines {
             let trimmed = line.split(';').next().unwrap().trim();
-            if trimmed.is_empty() { continue; }
-            if trimmed.ends_with(':') { continue; }
+            if trimmed.is_empty() {
+                continue;
+            }
+            if trimmed.ends_with(':') {
+                continue;
+            }
             let line = if let Some(colon_pos) = trimmed.find(':') {
-                trimmed[colon_pos+1..].trim()
-            } else { trimmed };
-            if line.is_empty() { continue; }
+                trimmed[colon_pos + 1..].trim()
+            } else {
+                trimmed
+            };
+            if line.is_empty() {
+                continue;
+            }
 
             let parts: Vec<&str> = line.split_whitespace().collect();
-            if parts.is_empty() { continue; }
+            if parts.is_empty() {
+                continue;
+            }
             asm.emit_instruction(&parts)?;
         }
 
         // Apply fixups
         for (patch_pos, instr_end, label) in &asm.fixups {
-            let target = asm.labels.get(label)
+            let target = asm
+                .labels
+                .get(label)
                 .ok_or_else(|| format!("Undefined label: {}", label))?;
             let offset = *target as i64 - *instr_end as i64;
             let offset_i16 = offset as i16;
@@ -82,8 +100,8 @@ impl Assembler {
             "INC" | "DEC" | "PUSH" | "POP" | "INEG" | "INOT" => 2,
             "CMP" | "MOV" | "LOAD" | "STORE" => 3,
             "MOVI" | "JMP" | "JZ" | "JNZ" | "CALL" => 4,
-            "IADD" | "ISUB" | "IMUL" | "IDIV" | "IMOD" |
-            "IAND" | "IOR" | "IXOR" | "ISHL" | "ISHR" => 4,
+            "IADD" | "ISUB" | "IMUL" | "IDIV" | "IMOD" | "IAND" | "IOR" | "IXOR" | "ISHL"
+            | "ISHR" => 4,
             _ => 4,
         }
     }
@@ -96,21 +114,34 @@ impl Assembler {
             "HALT" => self.output.push(Op::HALT as u8),
             "NOP" => self.output.push(Op::NOP as u8),
             "DUP" => self.output.push(Op::DUP as u8),
-            "INC" => { self.output.push(Op::INC as u8); self.output.push(parse_reg(parts[1])); }
-            "DEC" => { self.output.push(Op::DEC as u8); self.output.push(parse_reg(parts[1])); }
+            "INC" => {
+                self.output.push(Op::INC as u8);
+                self.output.push(parse_reg(parts[1]));
+            }
+            "DEC" => {
+                self.output.push(Op::DEC as u8);
+                self.output.push(parse_reg(parts[1]));
+            }
             "MOVI" => {
                 self.output.push(Op::MOVI as u8);
                 self.output.push(parse_reg(parts[1]));
                 let imm = parse_int(parts[2]);
                 self.output.extend_from_slice(&(imm as i16).to_le_bytes());
             }
-            "IADD" | "ISUB" | "IMUL" | "IDIV" | "IMOD" |
-            "IAND" | "IOR" | "IXOR" | "ISHL" | "ISHR" => {
+            "IADD" | "ISUB" | "IMUL" | "IDIV" | "IMOD" | "IAND" | "IOR" | "IXOR" | "ISHL"
+            | "ISHR" => {
                 let opc = match op.as_str() {
-                    "IADD" => Op::IADD, "ISUB" => Op::ISUB, "IMUL" => Op::IMUL,
-                    "IDIV" => Op::IDIV, "IMOD" => Op::IMOD, "IAND" => Op::IAND,
-                    "IOR" => Op::IOR, "IXOR" => Op::IXOR, "ISHL" => Op::ISHL,
-                    "ISHR" => Op::ISHR, _ => Op::NOP,
+                    "IADD" => Op::IADD,
+                    "ISUB" => Op::ISUB,
+                    "IMUL" => Op::IMUL,
+                    "IDIV" => Op::IDIV,
+                    "IMOD" => Op::IMOD,
+                    "IAND" => Op::IAND,
+                    "IOR" => Op::IOR,
+                    "IXOR" => Op::IXOR,
+                    "ISHL" => Op::ISHL,
+                    "ISHR" => Op::ISHR,
+                    _ => Op::NOP,
                 };
                 self.output.push(opc as u8);
                 self.output.push(parse_reg(parts[1]));
@@ -143,9 +174,19 @@ impl Assembler {
                 self.fixups.push((pos + 2, pos + 4, label));
                 self.output.extend_from_slice(&[0, 0]);
             }
-            "PUSH" => { self.output.push(Op::PUSH as u8); self.output.push(parse_reg(parts[1])); }
-            "POP" => { self.output.push(Op::POP as u8); self.output.push(parse_reg(parts[1])); }
-            "RET" => { self.output.push(Op::RET as u8); self.output.push(0); self.output.push(0); }
+            "PUSH" => {
+                self.output.push(Op::PUSH as u8);
+                self.output.push(parse_reg(parts[1]));
+            }
+            "POP" => {
+                self.output.push(Op::POP as u8);
+                self.output.push(parse_reg(parts[1]));
+            }
+            "RET" => {
+                self.output.push(Op::RET as u8);
+                self.output.push(0);
+                self.output.push(0);
+            }
             _ => return Err(format!("Unknown instruction: {}", op)),
         }
         Ok(())
@@ -156,7 +197,9 @@ fn parse_reg(s: &str) -> u8 {
     let s = s.trim_end_matches(',');
     if s.starts_with('R') || s.starts_with('r') {
         s[1..].parse().unwrap_or(0)
-    } else { 0 }
+    } else {
+        0
+    }
 }
 
 fn parse_int(s: &str) -> i32 {

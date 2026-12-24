@@ -1,5 +1,5 @@
-use crate::vm::Interpreter;
 use crate::a2a::messages::{A2AMessage, MessageType};
+use crate::vm::Interpreter;
 use std::collections::HashMap;
 
 /// An A2A agent that runs FLUX bytecode.
@@ -64,7 +64,9 @@ impl Default for Swarm {
 
 impl Swarm {
     pub fn new() -> Self {
-        Self { agents: HashMap::new() }
+        Self {
+            agents: HashMap::new(),
+        }
     }
 
     pub fn add(&mut self, agent: Agent) {
