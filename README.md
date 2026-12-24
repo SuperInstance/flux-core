@@ -16,8 +16,8 @@ cargo add fluxvm
 ```
 
 ```rust
-use flux_core::bytecode::assembler::Assembler;
-use flux_core::vm::Interpreter;
+use fluxvm::bytecode::assembler::Assembler;
+use fluxvm::vm::Interpreter;
 
 let bytecode = Assembler::assemble("MOVI R0, 42\nHALT").unwrap();
 let mut vm = Interpreter::new(&bytecode);
@@ -28,7 +28,7 @@ assert_eq!(vm.read_gp(0), 42);
 Natural language → bytecode:
 
 ```rust
-use flux_core::vocabulary::Interpreter;
+use fluxvm::vocabulary::Interpreter;
 
 let interp = Interpreter::with_builtins();
 assert_eq!(interp.execute("compute 6 * 7").unwrap(), 42);
@@ -127,7 +127,7 @@ end:
 
 ```bash
 cargo test
-# 51 tests covering: VM execution, assembler, disassembler,
+# 62 tests covering: VM execution, assembler, disassembler,
 # vocabulary patterns, A2A messaging, swarm consensus
 ```
 
@@ -151,7 +151,7 @@ Contributions are welcome! See the [SuperInstance Contributing Guide](https://gi
 |---------|----------|----------|---------|
 | **[flux-vm](https://pypi.org/project/flux-vm/)** | Python | PyPI | `pip install flux-vm` |
 | **[fluxvm](https://crates.io/crates/fluxvm)** | Rust | crates.io | `cargo add fluxvm` |
-| **[flux-js](https://www.npmjs.com/package/flux-js)** | JavaScript | npm | `npm install flux-js` |
+| **[flux-js](https://github.com/SuperInstance/flux-js)** | JavaScript | npm | not yet published |
 
 Additional implementations: [C](https://github.com/SuperInstance/flux-runtime-c) · [Zig](https://github.com/SuperInstance/flux-zig) · [Go](https://github.com/SuperInstance/flux-swarm) · [Java](https://github.com/SuperInstance/flux-java) · [WASM](https://github.com/SuperInstance/flux-wasm) · [CUDA](https://github.com/SuperInstance/flux-cuda)
 
@@ -209,7 +209,7 @@ This repo is part of the **SuperInstance** flagship ecosystem — agent-first co
 |----------|---------|---------|
 | **PyPI** | `flux-vm` | `pip install flux-vm` |
 | **crates.io** | `fluxvm` | `cargo add fluxvm` |
-| **npm** | `flux-js` | `npm install flux-js` |
+| **npm** | `flux-js` | not yet published |
 
 ### Philosophy & Architecture
 
