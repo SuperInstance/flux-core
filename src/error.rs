@@ -4,7 +4,11 @@ use std::fmt;
 pub enum FluxError {
     InvalidOpcode(u8),
     InvalidRegister(u8),
-    TruncatedInstruction { opcode: u8, expected: usize, got: usize },
+    TruncatedInstruction {
+        opcode: u8,
+        expected: usize,
+        got: usize,
+    },
     StackOverflow,
     StackUnderflow,
     DivisionByZero,
@@ -17,8 +21,15 @@ impl fmt::Display for FluxError {
         match self {
             Self::InvalidOpcode(op) => write!(f, "Invalid opcode: 0x{:02X}", op),
             Self::InvalidRegister(r) => write!(f, "Invalid register: R{}", r),
-            Self::TruncatedInstruction { opcode, expected, got } =>
-                write!(f, "Truncated instruction 0x{:02X}: expected {} bytes, got {}", opcode, expected, got),
+            Self::TruncatedInstruction {
+                opcode,
+                expected,
+                got,
+            } => write!(
+                f,
+                "Truncated instruction 0x{:02X}: expected {} bytes, got {}",
+                opcode, expected, got
+            ),
             Self::StackOverflow => write!(f, "Stack overflow"),
             Self::StackUnderflow => write!(f, "Stack underflow"),
             Self::DivisionByZero => write!(f, "Division by zero"),

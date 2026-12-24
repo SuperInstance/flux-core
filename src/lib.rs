@@ -19,10 +19,10 @@
 //! assert_eq!(vm.read_gp(0), 42);
 //! ```
 
-pub mod vm;
-pub mod bytecode;
 pub mod a2a;
+pub mod bytecode;
 pub mod error;
+pub mod vm;
 pub mod vocabulary;
 
 pub use error::FluxError;

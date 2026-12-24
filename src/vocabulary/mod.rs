@@ -1,3 +1,3 @@
 pub mod interpreter;
 
-pub use interpreter::{VocabEntry, Vocabulary, Interpreter};
+pub use interpreter::{Interpreter, VocabEntry, Vocabulary};

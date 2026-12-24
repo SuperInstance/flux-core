@@ -19,7 +19,12 @@ pub struct A2AMessage {
 }
 
 impl A2AMessage {
-    pub fn new(sender: [u8; 16], receiver: [u8; 16], msg_type: MessageType, payload: Vec<u8>) -> Self {
+    pub fn new(
+        sender: [u8; 16],
+        receiver: [u8; 16],
+        msg_type: MessageType,
+        payload: Vec<u8>,
+    ) -> Self {
         Self {
             sender,
             receiver,
@@ -43,10 +48,15 @@ impl A2AMessage {
     }
 
     pub fn from_bytes(data: &[u8]) -> Option<Self> {
-        if data.len() < 51 { return None; }
-        let mut sender = [0u8; 16]; sender.copy_from_slice(&data[0..16]);
-        let mut receiver = [0u8; 16]; receiver.copy_from_slice(&data[16..32]);
-        let mut conv_id = [0u8; 16]; conv_id.copy_from_slice(&data[32..48]);
+        if data.len() < 51 {
+            return None;
+        }
+        let mut sender = [0u8; 16];
+        sender.copy_from_slice(&data[0..16]);
+        let mut receiver = [0u8; 16];
+        receiver.copy_from_slice(&data[16..32]);
+        let mut conv_id = [0u8; 16];
+        conv_id.copy_from_slice(&data[32..48]);
         let msg_type = match data[48] {
             1 => MessageType::Tell,
             2 => MessageType::Ask,
@@ -55,16 +65,36 @@ impl A2AMessage {
             _ => return None,
         };
         let payload_len = u16::from_le_bytes([data[49], data[50]]) as usize;
-        if data.len() < 51 + payload_len + 4 { return None; }
-        let payload = data[51..51+payload_len].to_vec();
-        let trust_score = f32::from_le_bytes([data[51+payload_len], data[52+payload_len], data[53+payload_len], data[54+payload_len]]);
+        if data.len() < 51 + payload_len + 4 {
+            return None;
+        }
+        let payload = data[51..51 + payload_len].to_vec();
+        let trust_score = f32::from_le_bytes([
+            data[51 + payload_len],
+            data[52 + payload_len],
+            data[53 + payload_len],
+            data[54 + payload_len],
+        ]);
 
-        Some(Self { sender, receiver, conversation_id: conv_id, message_type: msg_type, payload, trust_score })
+        Some(Self {
+            sender,
+            receiver,
+            conversation_id: conv_id,
+            message_type: msg_type,
+            payload,
+            trust_score,
+        })
     }
 }
 
 impl fmt::Display for A2AMessage {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "A2A::{:?}(trust={:.2}, {} bytes)", self.message_type, self.trust_score, self.payload.len())
+        write!(
+            f,
+            "A2A::{:?}(trust={:.2}, {} bytes)",
+            self.message_type,
+            self.trust_score,
+            self.payload.len()
+        )
     }
 }

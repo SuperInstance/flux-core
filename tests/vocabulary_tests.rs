@@ -1,13 +1,8 @@
-use fluxvm::vocabulary::{VocabEntry, Vocabulary, Interpreter};
+use fluxvm::vocabulary::{Interpreter, VocabEntry, Vocabulary};
 
 #[test]
 fn test_vocab_entry_basic() {
-    let entry = VocabEntry::new(
-        r#"test\s+(\d+)"#,
-        "MOVI R0, {0}",
-        0,
-        "test_entry"
-    );
+    let entry = VocabEntry::new(r#"test\s+(\d+)"#, "MOVI R0, {0}", 0, "test_entry");
 
     assert_eq!(entry.name, "test_entry");
     assert_eq!(entry.result_reg, 0);
@@ -17,12 +12,7 @@ fn test_vocab_entry_basic() {
 
 #[test]
 fn test_vocab_entry_single_capture() {
-    let entry = VocabEntry::new(
-        r#"number\s+(\d+)"#,
-        "MOVI R0, {0}\nHALT",
-        0,
-        "number"
-    );
+    let entry = VocabEntry::new(r#"number\s+(\d+)"#, "MOVI R0, {0}\nHALT", 0, "number");
 
     let result = entry.match_and_substitute("number 42");
     assert!(result.is_some());
@@ -35,7 +25,7 @@ fn test_vocab_entry_multiple_captures() {
         r#"add\s+(\d+)\s+and\s+(\d+)"#,
         "MOVI R0, {0}\nMOVI R1, {1}",
         0,
-        "add"
+        "add",
     );
 
     let result = entry.match_and_substitute("add 10 and 20");
@@ -45,12 +35,7 @@ fn test_vocab_entry_multiple_captures() {
 
 #[test]
 fn test_vocab_entry_no_match() {
-    let entry = VocabEntry::new(
-        r#"compute\s+(\d+)"#,
-        "MOVI R0, {0}",
-        0,
-        "compute"
-    );
+    let entry = VocabEntry::new(r#"compute\s+(\d+)"#, "MOVI R0, {0}", 0, "compute");
 
     let result = entry.match_and_substitute("calculate 42");
     assert!(result.is_none());
@@ -65,12 +50,7 @@ fn test_vocabulary_empty() {
 #[test]
 fn test_vocabulary_add_single_entry() {
     let mut vocab = Vocabulary::new();
-    vocab.add_entry(VocabEntry::new(
-        "test",
-        "TEST",
-        0,
-        "test"
-    ));
+    vocab.add_entry(VocabEntry::new("test", "TEST", 0, "test"));
 
     assert_eq!(vocab.entries.len(), 1);
     assert_eq!(vocab.entries[0].name, "test");
@@ -236,7 +216,7 @@ fn test_interpreter_custom_vocabulary() {
         r#"square\s+(\d+)"#,
         "MOVI R0, {0}\nMOVI R1, {0}\nIMUL R0, R0, R1\nHALT",
         0,
-        "square"
+        "square",
     ));
 
     let interp = Interpreter::new(vocab);
@@ -253,7 +233,7 @@ fn test_interpreter_vocabulary_mutation() {
         r#"double\s+(\d+)"#,
         "MOVI R0, {0}\nMOVI R1, 2\nIMUL R0, R1\nHALT",
         0,
-        "double"
+        "double",
     ));
 
     let result = interp.execute("double 15");
@@ -274,12 +254,7 @@ fn test_interpreter_whitespace_variations() {
 
 #[test]
 fn test_vocab_entry_substitution_preserves_template() {
-    let entry = VocabEntry::new(
-        r#"test\s+(.*)"#,
-        "MOVI R0, 0\n; {0}\nHALT",
-        0,
-        "comment"
-    );
+    let entry = VocabEntry::new(r#"test\s+(.*)"#, "MOVI R0, 0\n; {0}\nHALT", 0, "comment");
 
     let result = entry.match_and_substitute("test anything here");
     assert!(result.is_some());

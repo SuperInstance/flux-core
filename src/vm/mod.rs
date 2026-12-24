@@ -1,5 +1,5 @@
-pub mod registers;
 pub mod interpreter;
+pub mod registers;
 
-pub use registers::RegisterFile;
 pub use interpreter::Interpreter;
+pub use registers::RegisterFile;

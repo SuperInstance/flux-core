@@ -71,7 +71,7 @@ impl Vocabulary {
             r#"compute\s+(\d+)\s*\+\s*(\d+)"#,
             "MOVI R0, {0}\nMOVI R1, {1}\nIADD R0, R1\nHALT",
             0,
-            "addition"
+            "addition",
         ));
 
         // compute A * B -> MOVI R0, A; MOVI R1, B; IMUL R0, R1; HALT
@@ -79,7 +79,7 @@ impl Vocabulary {
             r#"compute\s+(\d+)\s*\*\s*(\d+)"#,
             "MOVI R0, {0}\nMOVI R1, {1}\nIMUL R0, R1\nHALT",
             0,
-            "multiplication"
+            "multiplication",
         ));
 
         // factorial of N -> loop with IMUL + DEC + JNZ
@@ -91,12 +91,7 @@ impl Vocabulary {
         ));
 
         // hello -> MOVI R0, 42; HALT
-        vocab.add_entry(VocabEntry::new(
-            r#"hello"#,
-            "MOVI R0, 42\nHALT",
-            0,
-            "hello"
-        ));
+        vocab.add_entry(VocabEntry::new(r#"hello"#, "MOVI R0, 42\nHALT", 0, "hello"));
 
         vocab
     }
@@ -136,11 +131,14 @@ impl Interpreter {
     /// Execute natural language input and return the result register value
     pub fn execute(&self, input: &str) -> Result<i64, String> {
         // Find matching vocabulary entry
-        let entry = self.vocabulary.match_input(input)
+        let entry = self
+            .vocabulary
+            .match_input(input)
             .ok_or_else(|| format!("No pattern matches input: {}", input))?;
 
         // Substitute captured groups into assembly template
-        let assembly = entry.match_and_substitute(input)
+        let assembly = entry
+            .match_and_substitute(input)
             .ok_or_else(|| format!("Pattern match failed for: {}", input))?;
 
         // Assemble to bytecode
@@ -148,7 +146,8 @@ impl Interpreter {
 
         // Execute in VM
         let mut vm = VmInterpreter::new(&bytecode);
-        vm.execute().map_err(|e| format!("VM execution error: {}", e))?;
+        vm.execute()
+            .map_err(|e| format!("VM execution error: {}", e))?;
 
         // Return result register value
         Ok(vm.read_gp(entry.result_reg) as i64)
@@ -177,12 +176,7 @@ mod tests {
 
     #[test]
     fn test_vocab_entry_creation() {
-        let entry = VocabEntry::new(
-            r#"test\s+(\d+)"#,
-            "MOVI R0, {0}",
-            0,
-            "test"
-        );
+        let entry = VocabEntry::new(r#"test\s+(\d+)"#, "MOVI R0, {0}", 0, "test");
         assert_eq!(entry.name, "test");
         assert_eq!(entry.result_reg, 0);
     }
@@ -193,7 +187,7 @@ mod tests {
             r#"compute\s+(\d+)\s*\+\s*(\d+)"#,
             "MOVI R0, {0}\nMOVI R1, {1}",
             0,
-            "addition"
+            "addition",
         );
 
         let result = entry.match_and_substitute("compute 5 + 3");
@@ -284,7 +278,7 @@ mod tests {
             r#"custom\s+(\d+)"#,
             "MOVI R0, {0}\nHALT",
             0,
-            "custom"
+            "custom",
         ));
 
         let result = interp.execute("custom 123");
